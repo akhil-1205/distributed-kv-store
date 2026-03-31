@@ -32,7 +32,7 @@ def put():
     key = data['key']
     value = data['value']
 
-    # If not leader → redirect info
+    # If not leader, then redirect info
     if not is_leader():
         return jsonify({
             "error": "not leader",
@@ -79,7 +79,7 @@ def replicate():
 def promote():
     global leader_addr
 
-    leader_addr = self_addr  # 👈 becomes leader
+    leader_addr = self_addr  # becomes leader
 
     print(f"[INFO] I am the new LEADER: {self_addr}")
 
@@ -115,6 +115,10 @@ def status():
         "leader": leader_addr,
         "role": "leader" if is_leader() else "follower"
     })
+
+@app.route('/dump', methods=['GET'])
+def dump():
+    return jsonify(store)
 
 
 ## continuously checking if leader is alive
@@ -178,4 +182,4 @@ def promote_self(new_leader):
 
 if __name__ == '__main__':
     threading.Thread(target=check_leader, daemon=True).start()
-    app.run(port=port, debug=False)
+    app.run(port=port, threaded=True, debug=False)
